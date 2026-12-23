@@ -6,7 +6,9 @@
   <title>Receipt Splitter</title>
 </head>
 <body>
-  <h1>Receipt Splitter</h1>
+  <h1>Bill Buddy</h1>
+  <input id="friend-name" placeholder="Friend's name">
+  <button id="add-friend">Add friend</button>
   <div id="dishes"></div>
   <button id="split-button">Split the bill</button>
   <ul id="results"></ul>
@@ -15,15 +17,19 @@
   <script>
     const bill = {
       items: [
-        { name: "Siu mai", price: 600, claimed_by: ["Amy", "Ben"] },
-        { name: "Har gow", price: 900, claimed_by: ["Chloe"] },
+        { name: "Siu mai", price: 600, claimed_by: [] },
+        { name: "Har gow", price: 900, claimed_by: [] },
         { name: "Broth", price: 1500, claimed_by: [] }
       ],
       total: 3300,
-      friends: ["Amy", "Ben", "Chloe"]
+      friends: []
     };
 
     async function splitBill() {
+      if (bill.friends.length === 0) {
+  alert("Add at least one friend first");
+  return;
+}
       const response = await fetch("/split", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -51,6 +57,17 @@
     item.claimed_by.push(friend);
   }
 }
+  function addFriend() {
+    const input = document.getElementById("friend-name");
+    const name = input.value.trim();
+    if (name === "" || bill.friends.includes(name)) return;
+
+    bill.friends.push(name);
+    input.value = "";
+    showDishes();
+  }
+
+  document.getElementById("add-friend").addEventListener("click", addFriend);
 
 function showDishes() {
   const area = document.getElementById("dishes");

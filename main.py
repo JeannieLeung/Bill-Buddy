@@ -2,6 +2,8 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 from splitter import split_bill
 from fastapi.responses import FileResponse
+from pydantic import BaseModel, Field
+
 
 app = FastAPI()
 
@@ -11,9 +13,9 @@ class Item(BaseModel):
     claimed_by: list[str] = []
 
 class Bill(BaseModel):
-    items: list[Item]
+    items: list[Item] = Field(min_length=1)
     total: int
-    friends: list[str]
+    friends: list[str] = Field(min_length=1)
 
 @app.get("/")
 def home():

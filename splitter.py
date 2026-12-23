@@ -1,5 +1,6 @@
 def split_bill(items, total, friends):
     """All money is in whole cents. Returns {name: amount_owed}."""
+    
     raw = {name: 0 for name in friends}
 
     for item in items:
@@ -21,4 +22,6 @@ def split_bill(items, total, friends):
     leftover = total - sum(owes.values())
     for name in friends[:leftover]:
         owes[name] += 1
+    
+
     return owes
