@@ -7,6 +7,8 @@
 </head>
 <body>
   <h1>Bill Buddy</h1>
+  <input type="file" id="photo" accept="image/*">
+  <button id="scan-button">Scan receipt</button>
   <input id="friend-name" placeholder="Friend's name">
   <button id="add-friend">Add friend</button>
   <div id="dishes"></div>
@@ -64,6 +66,7 @@
 
     bill.friends.push(name);
     input.value = "";
+    
     showDishes();
   }
 
@@ -90,6 +93,29 @@ function showDishes() {
     area.appendChild(row);
   }
 }
+async function scanReceipt() {
+  const photo = document.getElementById("photo").files[0];
+  if (!photo) {
+    alert("Choose a photo first");
+    return;
+  }
+
+  const form = new FormData();
+  form.append("photo", photo);
+
+  const response = await fetch("/scan", { method: "POST", body: form });
+  if (!response.ok) {
+    alert("Scan failed, please try again");
+    return;
+  }
+  const scan = await response.json();
+
+  bill.items = scan.items;
+  bill.total = scan.total;
+  showDishes();
+}
+
+document.getElementById("scan-button").addEventListener("click", scanReceipt);
 
 showDishes();
   </script>

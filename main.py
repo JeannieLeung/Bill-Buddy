@@ -3,6 +3,7 @@ from pydantic import BaseModel
 from splitter import split_bill
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
+from fastapi import FastAPI, UploadFile
 
 
 app = FastAPI()
@@ -25,3 +26,14 @@ def home():
 def split(bill: Bill):
     items = [item.model_dump() for item in bill.items]
     return split_bill(items, bill.total, bill.friends)
+
+@app.post("/scan")
+def scan(photo: UploadFile):
+    print("Received:", photo.filename)
+    return {
+        "items": [
+            {"name": "Cheung fun", "price": 500, "claimed_by": []},
+            {"name": "Egg tarts", "price": 1000, "claimed_by": []},
+        ],
+        "total": 1650,
+    }
