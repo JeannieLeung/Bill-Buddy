@@ -22,7 +22,7 @@ Read this restaurant receipt.
 - Give all prices in whole cents, so $64.00 is 6400.
 - total is the final amount paid.
 - Quantities: if the receipt says Siu Mai x2  $64. Keep the quantity as one and $64 since it could be split between more than ordered quantity.
-- Service charge: if there's a line for 10% Service Charge  $30. List it as a dish, manual selection spreads the extra between everyone.
+- Service charge: Do not list service charge, tax, tips or discounts as dishes. Only include them in total.
 - Unreadable text: part of the receipt is blurry. AI take a guess as to what the text is, this can later be verified.
 """
 
