@@ -3,8 +3,8 @@ from pydantic import BaseModel
 from splitter import split_bill
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
-from fastapi import FastAPI, UploadFile
-
+from fastapi import FastAPI, UploadFile, HTTPException
+from scanner import scan_receipt
 
 app = FastAPI()
 
@@ -29,11 +29,16 @@ def split(bill: Bill):
 
 @app.post("/scan")
 def scan(photo: UploadFile):
-    print("Received:", photo.filename)
+    try:
+        receipt = scan_receipt(photo.file.read(), photo.content_type)
+    except Exception as error:
+        print("Scan failed:", error)
+        raise HTTPException(status_code=503, detail="Scan failed, please try again")
+
     return {
         "items": [
-            {"name": "Cheung fun", "price": 500, "claimed_by": []},
-            {"name": "Egg tarts", "price": 1000, "claimed_by": []},
+            {"name": item.name, "price": item.price, "claimed_by": []}
+            for item in receipt.items
         ],
-        "total": 1650,
+        "total": receipt.total,
     }
