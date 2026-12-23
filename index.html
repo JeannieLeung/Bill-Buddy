@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Receipt Splitter</title>
+</head>
+<body>
+  <h1>Receipt Splitter</h1>
+  <div id="dishes"></div>
+  <button id="split-button">Split the bill</button>
+  <ul id="results"></ul>
+
+  
+  <script>
+    const bill = {
+      items: [
+        { name: "Siu mai", price: 600, claimed_by: ["Amy", "Ben"] },
+        { name: "Har gow", price: 900, claimed_by: ["Chloe"] },
+        { name: "Broth", price: 1500, claimed_by: [] }
+      ],
+      total: 3300,
+      friends: ["Amy", "Ben", "Chloe"]
+    };
+
+    async function splitBill() {
+      const response = await fetch("/split", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(bill)
+      });
+      const owes = await response.json();
+
+      const list = document.getElementById("results");
+      list.innerHTML = "";
+      for (const name in owes) {
+        const row = document.createElement("li");
+        row.textContent = name + " owes " + (owes[name]/100).toFixed(2);
+        list.appendChild(row);
+      }
+    }
+
+    document.getElementById("split-button").addEventListener("click", splitBill);
+
+    function toggleClaim(item, friend) {
+  if (item.claimed_by.includes(friend)) {
+    // already claimed, so keep everyone except this friend
+    item.claimed_by = item.claimed_by.filter(name => name !== friend);
+  } else {
+    // not claimed yet, so add them to the list
+    item.claimed_by.push(friend);
+  }
+}
+
+function showDishes() {
+  const area = document.getElementById("dishes");
+  area.innerHTML = "";
+
+  for (const item of bill.items) {
+    const row = document.createElement("p");
+    row.textContent = item.name + " ";
+
+    for (const friend of bill.friends) {
+      const button = document.createElement("button");
+      const claimed = item.claimed_by.includes(friend);
+      button.textContent = claimed ? "✓ " + friend : friend;
+      button.addEventListener("click", () => {
+        toggleClaim(item, friend);
+        showDishes();
+      });
+      row.appendChild(button);
+    }
+    area.appendChild(row);
+  }
+}
+
+showDishes();
+  </script>
+</body>
+</html>
