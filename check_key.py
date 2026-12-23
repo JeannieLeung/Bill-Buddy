@@ -1,14 +1,14 @@
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
-from scanner import ScannedReceipt
+from scanner import ScannedReceipt, PROMPT
 
 load_dotenv()
 client = genai.Client()
 
 def scan_receipt(image_bytes, mime_type):
     response = client.models.generate_content(
-        model="gemini-3.8-flash",  # use the name that worked in check_key.py
+        model="gemini-3.8-flash",  
         contents=[
             types.Part.from_bytes(data=image_bytes, mime_type=mime_type),
             PROMPT,

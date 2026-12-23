@@ -1,21 +1,308 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Receipt Splitter</title>
+  <title>Bill Buddy</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Syne:wght@400;600;700;800&family=LXGW+WenKai+TC:wght@700&display=swap">
+  <style>
+    /* ---------- Colours: change them here and the whole page follows ---------- */
+    :root {
+      --ember: #bf5b4b;
+      --cream: #FFEFCB;
+      --matcha: #274a3a;
+      --yolk: #F9A11B;
+      --tofu: #FFF4E6;
+      --display: "Syne", sans-serif;
+      --chinese: "LXGW WenKai TC", "Kaiti TC", "DFKai-SB", "KaiTi", serif;
+      --notch: 30px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 28px 14px 90px;
+      font-family: "Syne", "Segoe UI", sans-serif;
+      font-size: 17px;
+      color: var(--matcha);
+      position: relative;
+      background: var(--matcha);
+    }
+
+    /* red tiles along the bottom */
+    body::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: auto 0 0;
+      height: 162px;
+      background:
+        linear-gradient(var(--cream) 2px, transparent 2px) 0 0 / 32px 32px,
+        linear-gradient(90deg, var(--cream) 2px, transparent 2px) 50% 0 / 32px 32px,
+        var(--ember);
+    }
+
+    .menu {
+      position: relative;
+      max-width: 580px;
+      margin: 0 auto;
+      padding: 44px 30px 40px;
+      --scoop: transparent var(--notch), var(--tofu) calc(var(--notch) + 0.5px);
+      background:
+        radial-gradient(circle at 0 0, var(--scoop)) 0 0,
+        radial-gradient(circle at 100% 0, var(--scoop)) 100% 0,
+        radial-gradient(circle at 0 100%, var(--scoop)) 0 100%,
+        radial-gradient(circle at 100% 100%, var(--scoop)) 100% 100%;
+      background-size: 50.5% 50.5%;
+      background-repeat: no-repeat;
+    }
+
+    /* the thin red line just inside the card */
+    .menu::before {
+      content: "";
+      position: absolute;
+      inset: 9px;
+      pointer-events: none;
+      --arc: transparent 28.5px, var(--ember) 29px 30.5px, transparent 31px;
+      --line: linear-gradient(var(--ember), var(--ember));
+      background:
+        radial-gradient(circle at 0 0, var(--arc)) 0 0 / 31px 31px,
+        radial-gradient(circle at 100% 0, var(--arc)) 100% 0 / 31px 31px,
+        radial-gradient(circle at 0 100%, var(--arc)) 0 100% / 31px 31px,
+        radial-gradient(circle at 100% 100%, var(--arc)) 100% 100% / 31px 31px,
+        var(--line) 50% 0 / calc(100% - 59px) 1.5px,
+        var(--line) 50% 100% / calc(100% - 59px) 1.5px,
+        var(--line) 0 50% / 1.5px calc(100% - 59px),
+        var(--line) 100% 50% / 1.5px calc(100% - 59px);
+      background-repeat: no-repeat;
+    }
+
+    /* ---------- Heading ---------- */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+    }
+    .title-chinese {
+      font-family: var(--chinese);
+      font-size: clamp(60px, 18vw, 92px);
+      line-height: 1;
+      color: var(--ember);
+    }
+    h1 {
+      margin: 8px 0 0;
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: clamp(21px, 6.4vw, 32px);
+      line-height: 1.1;
+    }
+    .plaque {
+      writing-mode: vertical-rl;
+      padding: 16px 7px;
+      border-radius: 99px;
+      font-family: var(--chinese);
+      font-size: 23px;
+      letter-spacing: 4px;
+      background: var(--ember);
+      color: var(--cream);
+      box-shadow: inset 0 0 0 3px var(--ember), inset 0 0 0 4px var(--cream);
+    }
+    .plaque.yolk {
+      background: var(--yolk);
+      color: var(--matcha);
+      box-shadow: inset 0 0 0 3px var(--yolk), inset 0 0 0 4px var(--matcha);
+    }
+
+    /* ---------- Sections ---------- */
+    section { margin-top: 26px; padding-top: 18px; border-top: 2px solid var(--ember); }
+    h2 {
+      margin: 0 0 12px;
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: 20px;
+      color: var(--ember);
+    }
+
+    button, input, textarea, summary, .photo-label { font: inherit; color: inherit; }
+    button, summary, .photo-label { cursor: pointer; }
+    button:disabled { opacity: 0.6; cursor: wait; }
+    :focus-visible, .photo-input:focus-visible + .photo-label {
+      outline: 3px solid var(--yolk);
+      outline-offset: 2px;
+    }
+
+    .controls { display: flex; gap: 10px; }
+    .controls > :first-child, .photo-label { flex: 1; min-width: 0; }
+    .field, .photo-label {
+      padding: 11px 14px;
+      border: 1.5px solid var(--matcha);
+      border-radius: 0px;
+      background: white;
+    }
+    .photo-label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .photo-input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    .button {
+      flex: none;
+      padding: 11px 18px;
+      border: 0;
+      border-radius: 0px;
+      font-weight: 700;
+      background: var(--matcha);
+      color: var(--cream);
+    }
+
+    #friends { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    #friends:empty { display: none; }
+    .friend {
+      padding: 5px 13px;
+      border: 0;
+      border-radius: 0px;
+      font-weight: 600;
+      background: var(--yolk);
+    }
+
+    /* ---------- One dish: friends on the left, dish on the right ---------- */
+    .dish {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 0;
+    }
+    .dish + .dish { border-top: 1.5px dashed #0238203d; }
+
+    .picker { position: relative; flex: 0 0 38%; }
+    .picker summary {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 9px 12px;
+      border: 1.5px solid var(--matcha);
+      border-radius: 0px;
+      list-style: none;
+      font-weight: 600;
+      background: white;
+    }
+    .picker summary::-webkit-details-marker { display: none; }
+    .picker summary::after { content: "▾"; }
+    .picker[open] summary::after { content: "▴"; }
+    .picker summary span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .picker.claimed summary { background: var(--yolk); }
+
+    .options {
+      position: absolute;
+      z-index: 10;
+      top: calc(100% + 6px);
+      left: 0;
+      min-width: 100%;
+      width: max-content;
+      max-width: 240px;
+      max-height: 260px;
+      overflow-y: auto;
+      padding: 6px;
+      border-radius: 0px;
+      background: var(--matcha);
+      color: var(--cream);
+    }
+    .options label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      overflow-wrap: anywhere;
+    }
+    .options label:hover { background: #ffffff1f; }
+    .options input { flex: none; width: 19px; height: 19px; margin: 0; accent-color: var(--yolk); }
+    .options p { margin: 0; padding: 9px 10px; }
+
+    .dish-info { flex: 1; min-width: 0; text-align: right; }
+    .dish-name, .dish-price {
+      border: 0;
+      border-radius: 4px;
+      padding: 0;
+      background: transparent;
+      text-align: right;
+    }
+    .dish-name {
+      display: block;
+      width: 100%;
+      resize: none;
+      overflow: hidden;
+      font-size: 19px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .price-line { color: var(--ember); font-weight: 700; font-size: 18px; }
+    .dish-price { width: 5em; field-sizing: content; appearance: textfield; -moz-appearance: textfield; }
+    @supports (field-sizing: content) { .dish-price { width: auto; } }
+    .dish-price::-webkit-inner-spin-button { appearance: none; margin: 0; }
+    .dish-name:hover, .dish-price:hover { background: var(--cream); }
+
+    /* ---------- Totals and results ---------- */
+    .totals { margin: 14px 0 16px; padding: 12px 16px; background: var(--yolk); }
+    .line { display: flex; justify-content: space-between; gap: 16px; padding: 3px 0; }
+    .line span:first-child { overflow-wrap: anywhere; }
+    .line span:last-child { flex: none; font-variant-numeric: tabular-nums; }
+    .totals .line:last-child { font-weight: 700; }
+
+    #split-button {
+      width: 100%;
+      padding: 15px;
+      border: 0;
+      border-radius: 0px;
+      font-family: var(--display);
+      font-size: 21px;
+      background: var(--ember);
+      color: white;
+    }
+    #results { margin-top: 18px; }
+    #results .line { padding: 10px 0; font-size: 21px; font-weight: 700; }
+    #results .line + .line { border-top: 1.5px dashed #0238203d; }
+  </style>
 </head>
 <body>
-  <h1>Bill Buddy</h1>
-  <input type="file" id="photo" accept="image/*">
-  <button id="scan-button">Scan receipt</button>
-  <input id="friend-name" placeholder="Friend's name">
-  <button id="add-friend">Add friend</button>
-  <div id="dishes"></div>
-  <button id="split-button">Split the bill</button>
-  <ul id="results"></ul>
+  <main class="menu">
+    <header>
+      <div class="plaque" lang="zh-HK">早饭吃好</div>
+      <div>
+        <div class="title-chinese" lang="zh-HK">食飯</div>
+        <h1>Bill Buddy</h1>
+      </div>
+      <div class="plaque yolk" lang="zh-HK">午饭吃饱</div>
+    </header>
 
-  
+    <section>
+      <h2>Receipt</h2>
+      <div class="controls">
+        <input type="file" id="photo" class="photo-input" accept="image/*">
+        <label for="photo" id="photo-label" class="photo-label">Choose a photo</label>
+        <button id="scan-button" class="button">Scan</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Friends</h2>
+      <form id="friend-form" class="controls">
+        <input id="friend-name" class="field" placeholder="Friend's name" aria-label="Friend's name" autocomplete="off">
+        <button class="button">Add</button>
+      </form>
+      <div id="friends"></div>
+    </section>
+
+    <section>
+      <h2>Dishes</h2>
+      <div id="dishes"></div>
+      <div id="check" class="totals"></div>
+      <button id="split-button">Split the bill</button>
+      <div id="results" aria-live="polite"></div>
+    </section>
+  </main>
+
   <script>
     const bill = {
       items: [
@@ -25,97 +312,245 @@
       friends: []
     };
 
-    async function splitBill() {
-      if (bill.friends.length === 0) {
-  alert("Add at least one friend first");
-  return;
-}
-      const response = await fetch("/split", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(bill)
-      });
-      const owes = await response.json();
+    // ---------- Small helpers ----------
+    function money(cents) {
+      return (cents / 100).toFixed(2);
+    }
 
-      const list = document.getElementById("results");
-      list.innerHTML = "";
-      for (const name in owes) {
-        const row = document.createElement("li");
-        row.textContent = name + " owes " + (owes[name]/100).toFixed(2);
-        list.appendChild(row);
+    function make(tag, className, text = "") {
+      const element = document.createElement(tag);
+      element.className = className;
+      element.textContent = text;
+      return element;
+    }
+
+    // one row with words on the left and an amount on the right
+    function makeLine(label, cents) {
+      const line = make("div", "line");
+      line.append(make("span", "", label), make("span", "", money(cents)));
+      return line;
+    }
+
+    // old results are wrong as soon as anything changes
+    function clearResults() {
+      document.getElementById("results").innerHTML = "";
+    }
+
+    // ---------- Friends ----------
+    function addFriend(event) {
+      event.preventDefault();
+      const input = document.getElementById("friend-name");
+      const name = input.value.trim();
+      if (name === "" || bill.friends.includes(name)) return;
+
+      bill.friends.push(name);
+      input.value = "";
+      showFriends();
+      showDishes();
+    }
+
+    function removeFriend(friend) {
+      bill.friends = bill.friends.filter(name => name !== friend);
+      for (const item of bill.items) {
+        item.claimed_by = item.claimed_by.filter(name => name !== friend);
+      }
+      showFriends();
+      showDishes();
+    }
+
+    function showFriends() {
+      const area = document.getElementById("friends");
+      area.innerHTML = "";
+      for (const friend of bill.friends) {
+        const button = make("button", "friend", friend + " ×");
+        button.setAttribute("aria-label", "Remove " + friend);
+        button.addEventListener("click", () => removeFriend(friend));
+        area.appendChild(button);
       }
     }
 
-    document.getElementById("split-button").addEventListener("click", splitBill);
-
+    // ---------- Dishes ----------
     function toggleClaim(item, friend) {
-  if (item.claimed_by.includes(friend)) {
-    // already claimed, so keep everyone except this friend
-    item.claimed_by = item.claimed_by.filter(name => name !== friend);
-  } else {
-    // not claimed yet, so add them to the list
-    item.claimed_by.push(friend);
-  }
-}
-  function addFriend() {
-    const input = document.getElementById("friend-name");
-    const name = input.value.trim();
-    if (name === "" || bill.friends.includes(name)) return;
-
-    bill.friends.push(name);
-    input.value = "";
-    
-    showDishes();
-  }
-
-  document.getElementById("add-friend").addEventListener("click", addFriend);
-
-function showDishes() {
-  const area = document.getElementById("dishes");
-  area.innerHTML = "";
-
-  for (const item of bill.items) {
-    const row = document.createElement("p");
-    row.textContent = item.name + " ";
-
-    for (const friend of bill.friends) {
-      const button = document.createElement("button");
-      const claimed = item.claimed_by.includes(friend);
-      button.textContent = claimed ? "✓ " + friend : friend;
-      button.addEventListener("click", () => {
-        toggleClaim(item, friend);
-        showDishes();
-      });
-      row.appendChild(button);
+      if (item.claimed_by.includes(friend)) {
+        item.claimed_by = item.claimed_by.filter(name => name !== friend);
+      } else {
+        item.claimed_by.push(friend);
+      }
     }
-    area.appendChild(row);
-  }
-}
-async function scanReceipt() {
-  const photo = document.getElementById("photo").files[0];
-  if (!photo) {
-    alert("Choose a photo first");
-    return;
-  }
 
-  const form = new FormData();
-  form.append("photo", photo);
+    // what the closed dropdown says
+    function claimLabel(item) {
+      const names = item.claimed_by;
+      if (names.length === 0) return "Everyone";
+      if (names.length <= 2) return names.join(", ");
+      return names[0] + " + " + (names.length - 1);
+    }
 
-  const response = await fetch("/scan", { method: "POST", body: form });
-  if (!response.ok) {
-    alert("Scan failed, please try again");
-    return;
-  }
-  const scan = await response.json();
+    function makePicker(item) {
+      const picker = make("details", "picker");
+      const summary = document.createElement("summary");
+      const label = make("span", "");
+      summary.appendChild(label);
 
-  bill.items = scan.items;
-  bill.total = scan.total;
-  showDishes();
-}
+      function updateLabel() {
+        label.textContent = claimLabel(item);
+        picker.classList.toggle("claimed", item.claimed_by.length > 0);
+      }
 
-document.getElementById("scan-button").addEventListener("click", scanReceipt);
+      const options = make("div", "options");
+      if (bill.friends.length === 0) {
+        options.appendChild(make("p", "", "Add friends first"));
+      }
+      for (const friend of bill.friends) {
+        const option = document.createElement("label");
+        const box = document.createElement("input");
+        box.type = "checkbox";
+        box.checked = item.claimed_by.includes(friend);
+        box.addEventListener("change", () => {
+          toggleClaim(item, friend);
+          updateLabel();
+          clearResults();
+        });
+        option.append(box, friend);
+        options.appendChild(option);
+      }
 
-showDishes();
+      updateLabel();
+      picker.append(summary, options);
+      return picker;
+    }
+
+    function makeDishInfo(item) {
+      const info = make("div", "dish-info");
+
+      const nameBox = make("textarea", "dish-name");
+      nameBox.rows = 1;
+      nameBox.value = item.name;
+      nameBox.setAttribute("aria-label", "Dish name");
+      nameBox.addEventListener("input", () => {
+        item.name = nameBox.value;
+        fitHeight(nameBox);
+      });
+
+      const priceLine = make("div", "price-line");
+      const priceBox = make("input", "dish-price");
+      priceBox.type = "number";
+      priceBox.step = "0.01";
+      priceBox.value = money(item.price);
+      priceBox.setAttribute("aria-label", "Price of " + item.name);
+      priceBox.addEventListener("change", () => {
+        item.price = Math.round(Number(priceBox.value) * 100);
+        priceBox.value = money(item.price);
+        showCheck();
+        clearResults();
+      });
+
+      priceLine.appendChild(priceBox);
+      info.append(nameBox, priceLine);
+      return info;
+    }
+
+    // lets long dish names wrap onto a second line
+    function fitHeight(box) {
+      box.style.height = "auto";
+      box.style.height = box.scrollHeight + "px";
+    }
+
+    function showDishes() {
+      const area = document.getElementById("dishes");
+      area.innerHTML = "";
+      for (const item of bill.items) {
+        const row = make("div", "dish");
+        row.append(makePicker(item), makeDishInfo(item));
+        area.appendChild(row);
+      }
+      document.querySelectorAll(".dish-name").forEach(fitHeight);
+      showCheck();
+      clearResults();
+    }
+
+    function showCheck() {
+      const subtotal = bill.items.reduce((sum, item) => sum + item.price, 0);
+      const area = document.getElementById("check");
+      area.innerHTML = "";
+      area.append(
+        makeLine("Dishes", subtotal),
+        makeLine("Service and extras", bill.total - subtotal),
+        makeLine("Total", bill.total)
+      );
+    }
+
+    // ---------- Talking to the backend ----------
+    async function scanReceipt() {
+      const photo = document.getElementById("photo").files[0];
+      if (!photo) {
+        alert("Choose a photo first");
+        return;
+      }
+
+      const button = document.getElementById("scan-button");
+      button.disabled = true;
+      button.textContent = "Reading…";
+      try {
+        const form = new FormData();
+        form.append("photo", photo);
+        const response = await fetch("/scan", { method: "POST", body: form });
+        if (!response.ok) throw new Error("Scan failed");
+
+        const scan = await response.json();
+        bill.items = scan.items;
+        bill.total = scan.total;
+        showDishes();
+      } catch (error) {
+        alert("Scan failed, please try again");
+      } finally {
+        button.disabled = false;
+        button.textContent = "Scan";
+      }
+    }
+
+    async function splitBill() {
+      if (bill.friends.length === 0) {
+        alert("Add at least one friend first");
+        return;
+      }
+
+      try {
+        const response = await fetch("/split", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(bill)
+        });
+        if (!response.ok) throw new Error("Split failed");
+
+        const owes = await response.json();
+        clearResults();
+        for (const name in owes) {
+          document.getElementById("results").appendChild(makeLine(name, owes[name]));
+        }
+      } catch (error) {
+        alert("Couldn't split the bill, please check the prices");
+      }
+    }
+
+    // ---------- Connect the buttons ----------
+    document.getElementById("friend-form").addEventListener("submit", addFriend);
+    document.getElementById("scan-button").addEventListener("click", scanReceipt);
+    document.getElementById("split-button").addEventListener("click", splitBill);
+    document.getElementById("photo").addEventListener("change", event => {
+      const photo = event.target.files[0];
+      document.getElementById("photo-label").textContent = photo ? photo.name : "Choose a photo";
+    });
+
+    // tapping anywhere else closes an open dropdown
+    document.addEventListener("click", event => {
+      document.querySelectorAll(".picker[open]").forEach(picker => {
+        if (!picker.contains(event.target)) picker.open = false;
+      });
+    });
+
+    showDishes();
+    document.fonts.ready.then(() => document.querySelectorAll(".dish-name").forEach(fitHeight));
   </script>
 </body>
 </html>
